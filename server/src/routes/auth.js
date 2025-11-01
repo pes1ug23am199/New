@@ -17,4 +17,14 @@ router.post('/signup', async (req, res) => {
   return res.json({ ok: true })
 })
 
+router.post('/oauth', async (req, res) => {
+  const { email, provider } = req.body
+  if (!email || !provider) return res.status(400).json({ error: 'email & provider required' })
+  let user = await User.findOne({ email })
+  if (!user) user = await User.create({ email, passwordHash: '', role: 'editor' })
+  await AuditLog.create({ userId: user._id, action: 'oauth_login', meta: { provider } })
+  const token = signToken(user)
+  res.json({ token })
+})
+
 export default router
