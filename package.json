@@ -1,0 +1,20 @@
+{
+  "name": "smm-mern",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "install-all": "npm --workspaces install",
+    "dev": "concurrently -n server,client -c yellow,cyan \"npm --workspace server run dev\" \"npm --workspace client run dev\"",
+    "test": "node --test",
+    "lint": "npm -ws run lint",
+    "coverage": "npm --workspace server run coverage",
+    "security": "npm --workspace server run security"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "type": "module"
+}
