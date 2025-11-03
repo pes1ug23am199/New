@@ -1,0 +1,22 @@
+import express from 'express'
+import { requireAuth } from '../middleware/auth.js'
+import User from '../models/User.js'
+import { encrypt } from '../utils/crypto.js'
+
+const router = express.Router()
+
+router.post('/link', requireAuth, async (req, res) => {
+  const { provider, username, accessToken, refreshToken } = req.body
+  if (!provider || !accessToken) return res.status(400).json({ error: 'provider & accessToken required' })
+  const user = await User.findById(req.user.sub)
+  const encAT = encrypt(accessToken)
+  const encRT = refreshToken ? encrypt(refreshToken) : null
+  const idx = (user.linkedAccounts || []).findIndex(a => a.provider === provider)
+  const rec = { provider, username, accessTokenEnc: encAT, refreshTokenEnc: encRT, connected: true, lastSync: new Date() }
+  if (idx >= 0) user.linkedAccounts[idx] = rec
+  else user.linkedAccounts.push(rec)
+  await user.save()
+  res.json({ ok: true })
+})
+
+export default router
