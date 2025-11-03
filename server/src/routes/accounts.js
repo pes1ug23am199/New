@@ -19,4 +19,13 @@ router.post('/link', requireAuth, async (req, res) => {
   res.json({ ok: true })
 })
 
+router.get('/summary', requireAuth, async (req, res) => {
+  const user = await User.findById(req.user.sub)
+  const accounts = user.linkedAccounts || []
+  const posts = Math.floor(Math.random() * 50)
+  const messages = Math.floor(Math.random() * 20)
+  const followers = 100 + Math.floor(Math.random() * 1000)
+  res.json({ accounts: accounts.map(a => ({ provider: a.provider, connected: a.connected })), posts, messages, followers })
+})
+
 export default router
