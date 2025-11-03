@@ -28,4 +28,10 @@ router.get('/summary', requireAuth, async (req, res) => {
   res.json({ accounts: accounts.map(a => ({ provider: a.provider, connected: a.connected })), posts, messages, followers })
 })
 
+router.get('/status', requireAuth, async (req, res) => {
+  const user = await User.findById(req.user.sub)
+  const status = (user.linkedAccounts || []).map(a => ({ provider: a.provider, connected: !!a.connected }))
+  res.json({ status })
+})
+
 export default router
