@@ -4,44 +4,51 @@ import Post from '../models/Post.js'
 
 const router = express.Router()
 
-async function publishPost(postId) {
-  const post = await Post.findById(postId)
-  if (!post || post.status === 'published') return
+async function publishPost(post) {
   post.status = 'published'
   post.publishedAt = new Date()
   await post.save()
 }
 
-function schedulePublish(postId, delayMs = 0) {
+function schedulePost(postId, scheduledTime) {
+  const delay = Math.max(0, scheduledTime - Date.now())
   setTimeout(async () => {
-    try {
-      await publishPost(postId)
-    } catch (err) {
-      console.error('Error publishing post:', err)
+    const post = await Post.findById(postId)
+    if (post && post.status === 'scheduled') {
+      await publishPost(post)
     }
-  }, delayMs)
+  }, delay)
 }
 
 router.post('/', requireAuth, async (req, res) => {
-  try {
-    const { content, scheduledFor } = req.body
+  const { content, mediaUrl, scheduledFor } = req.body
 
-    const post = await Post.create({
-      userId: req.user.sub,
-      content,
-      scheduledFor,
-    })
+  const post = await Post.create({
+    userId: req.user.sub,
+    content,
+    mediaUrl,
+    scheduledFor,
+    status: 'scheduled'
+  })
 
-    const when = scheduledFor ? new Date(scheduledFor).getTime() : Date.now()
-    const delay = Math.max(0, when - Date.now())
-
-    schedulePublish(post._id, delay)
-
-    res.json({ ok: true, post })
-  } catch (err) {
-    console.error('Error creating post:', err)
-    res.status(500).json({ ok: false, error: 'Failed to create post' })
+  const scheduledTime = scheduledFor ? new Date(scheduledFor).getTime() : Date.now()
+  if (scheduledTime <= Date.now()) {
+    await publishPost(post)
+  } else {
+    schedulePost(post._id, scheduledTime)
   }
+
+  res.json({ ok: true, post })
+})
+
+
+router.get('/', requireAuth, async (req, res) => {
+  const posts = await Post.find({
+    userId: req.user.sub,
+    status: { $in: ['scheduled', 'published'] }
+  }).sort({ createdAt: -1 })
+
+  res.json({ posts })
 })
 
 export default router
