@@ -1,0 +1,14 @@
+import express from 'express'
+import { requireAuth } from '../middleware/auth.js'
+import Message from '../models/Message.js'
+
+const router = express.Router()
+
+router.get('/summary', requireAuth, async (req, res) => {
+  const likes = 10 + Math.floor(Math.random() * 100)
+  const comments = 5 + Math.floor(Math.random() * 50)
+  const shares = 1 + Math.floor(Math.random() * 20)
+  res.json({ likes, comments, shares })
+})
+
+export default router
