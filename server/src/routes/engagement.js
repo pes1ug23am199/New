@@ -16,4 +16,10 @@ router.get('/inbox', requireAuth, async (req, res) => {
   res.json({ messages: msgs })
 })
 
+router.post('/reply', requireAuth, async (req, res) => {
+  const { provider, threadId, text } = req.body
+  const msg = await Message.create({ userId: req.user.sub, provider, threadId, text, direction: 'out' })
+  res.json({ ok: true, message: msg })
+})
+
 export default router
