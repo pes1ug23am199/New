@@ -11,4 +11,9 @@ router.get('/summary', requireAuth, async (req, res) => {
   res.json({ likes, comments, shares })
 })
 
+router.get('/inbox', requireAuth, async (req, res) => {
+  const msgs = await Message.find({ userId: req.user.sub }).sort({ createdAt: -1 }).limit(100)
+  res.json({ messages: msgs })
+})
+
 export default router
