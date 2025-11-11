@@ -2,7 +2,6 @@
  * Basic CI test to ensure Jest and routes load properly.
  * Prevents "no tests found" errors during GitHub Actions.
  */
-
 import reportRoutes from '../src/routes/reports.js'
 import accountRoutes from '../src/routes/accounts.js'
 import postRoutes from '../src/routes/posts.js'
