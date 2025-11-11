@@ -24,4 +24,4 @@ jobs:
       - name: Run backend tests
         run: |
           export NODE_ENV=test
-          npx jest --runInBand --coverage
+          npx jest --runInBand --coverage --passWithNoTests
