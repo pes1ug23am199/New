@@ -1,9 +1,11 @@
 import React, { useContext, useState } from 'react'
 import api, { setAuthToken } from '../api'
 import { AuthContext } from '../App'
+import { useNavigate } from 'react-router-dom'
 
 export default function OTPLogin () {
   const { setToken } = useContext(AuthContext)
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [otp, setOtp] = useState('')
@@ -47,6 +49,7 @@ export default function OTPLogin () {
                 setAuthToken(data.token)
                 localStorage.setItem('auth_token', data.token)
                 setMsg('Logged in!')
+                navigate('/dashboard')
               } catch (e) { setMsg('OTP invalid') } finally { setLoading(false) }
             }}>Verify OTP</button>
           </div>

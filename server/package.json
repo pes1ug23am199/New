@@ -9,7 +9,8 @@
     "test": "jest --runInBand",
     "lint": "eslint . --ext .js --max-warnings=10",
     "coverage": "jest --coverage --runInBand",
-    "security": "npm audit --audit-level=high || true"
+    "security": "npm audit --audit-level=high || true",
+    "seed": "node src/seed/seed.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -23,7 +24,8 @@
     "mongoose": "^8.6.1",
     "morgan": "^1.10.0",
     "node-cron": "^3.0.3",
-    "pdfkit": "^0.13.0"
+    "pdfkit": "^0.13.0",
+    "multer": "^1.4.5-lts.1"
   },
   "devDependencies": {
     "eslint": "^8.57.0",

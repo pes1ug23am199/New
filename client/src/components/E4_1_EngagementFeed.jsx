@@ -15,7 +15,19 @@ export default function EngagementFeed () {
   return (
     <div className="card">
       <h2>Engagement</h2>
-      {m && <div>Likes: {m.likes} | Comments: {m.comments} | Shares: {m.shares}</div>}
+      {!m && <div>Loading...</div>}
+      {m && (
+        <div className="grid cols-3" style={{ gap: 12 }}>
+          {Object.entries(m.providers || {}).map(([p, v]) => (
+            <div key={p} className="card">
+              <h3 style={{ textTransform: 'capitalize' }}>{p}</h3>
+              <div><strong>Published Posts:</strong> {v.postsPublished}</div>
+              <div><strong>Comments:</strong> {v.comments}</div>
+              <div><strong>Messages:</strong> {v.messages}</div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
