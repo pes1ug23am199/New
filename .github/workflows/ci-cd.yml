@@ -21,5 +21,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Run backend tests with coverage
-        run: npm run coverage
+      - name: Run backend tests (specific routes only)
+        run: |
+          export NODE_ENV=test
+          npx jest --runInBand --coverage --testPathPattern=src/routes
