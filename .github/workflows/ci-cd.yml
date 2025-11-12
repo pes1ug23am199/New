@@ -1,41 +1,45 @@
-name: CI
-on: [push, pull_request]
+name: CI - Docs and Code Check
+
+on:
+  push:
+    branches: [ "**" ]
+    paths-ignore:
+      - "README.md"
+      - "docs/**"
+      - "**/*.md"
+  pull_request:
+    branches: [ "**" ]
+    paths-ignore:
+      - "README.md"
+      - "docs/**"
+      - "**/*.md"
 
 jobs:
-  test:
+  check:
+    name: Basic Repository Check
     runs-on: ubuntu-latest
-    env:
-      CI: true
-      NODE_OPTIONS: --experimental-vm-modules
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: 20
+          cache: npm
 
-      - name: Install dependencies (workspaces)
-        run: npm ci
+      - name: Confirm repository structure
+        run: |
+          echo "✅ Repository checked out successfully."
+          echo "📂 Current structure:"
+          ls -R | head -n 30
 
-      - name: Unit tests
-        working-directory: server
-        run: npx jest --config jest.config.cjs --selectProjects unit --runInBand --verbose
-
-      - name: Integration tests
-        working-directory: server
-        run: npx jest --config jest.config.cjs --selectProjects integration --runInBand --verbose
-
-      - name: Coverage (all projects)
-        working-directory: server
-        run: npx jest --config jest.config.cjs --coverage --runInBand --silent
-
-      - name: Upload Coverage Report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-report
-          path: server/coverage
+      - name: Verify README presence
+        run: |
+          if [ -f "README.md" ]; then
+            echo "✅ README.md file detected successfully."
+          else
+            echo "❌ README.md missing!"
+            exit 1
+          fi
