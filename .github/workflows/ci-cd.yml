@@ -1,27 +1,62 @@
-name: CI/CD
+name: CI - Test & Coverage
 
 on:
   push:
-    branches: [ "*" ]
+    branches: [ "**" ]
   pull_request:
+    branches: [ "**" ]
 
 jobs:
-  backend-tests:
+  test:
+    name: Run tests and coverage (server)
     runs-on: ubuntu-latest
-
+    env:
+      CI: "true"
+      PORT: "0"
+      # test secrets used by your tests
+      JWT_SECRET: "test_secret"
+      ENC_SECRET: "12345678901234567890123456789012"
+      # needed for some ESM/jest setups that use vm modules
+      NODE_OPTIONS: "--experimental-vm-modules"
     steps:
-      - name: Checkout repository
+      - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: "20"        # or 18 if you prefer
+          cache: "npm"
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - name: Cache server node_modules
+        uses: actions/cache@v4
+        with:
+          path: server/node_modules
+          key: ${{ runner.os }}-server-node-${{ hashFiles('server/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-server-node-
 
-      - name: Run backend tests
+      - name: Install server dependencies
+        working-directory: server
         run: |
-          export NODE_ENV=test
-          npx jest --runInBand --coverage --passWithNoTests
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: (optional) Lint server
+        working-directory: server
+        run: npm run lint || true
+
+      - name: Run tests & coverage
+        working-directory: server
+        # use the script you have in package.json: "coverage": "jest --coverage --runInBand"
+        run: npm run coverage
+
+      - name: Upload coverage artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-coverage
+          path: server/coverage
