@@ -31,15 +31,15 @@ jobs:
 
       - name: Confirm repository structure
         run: |
-          echo "Repository checked out successfully."
-          echo "Current structure:"
+          echo "✅ Repository checked out successfully."
+          echo "📂 Current structure:"
           ls -R | head -n 30
 
       - name: Verify README presence
         run: |
           if [ -f "README.md" ]; then
-            echo "README.md file detected successfully."
+            echo "✅ README.md file detected successfully."
           else
-            echo "README.md missing!"
+            echo "❌ README.md missing!"
             exit 1
           fi
