@@ -23,9 +23,10 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.6.1",
     "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
     "node-cron": "^3.0.3",
     "pdfkit": "^0.13.0",
-    "multer": "^1.4.5-lts.1"
+    "smm-mern": "file:.."
   },
   "devDependencies": {
     "eslint": "^8.57.0",
@@ -38,12 +39,22 @@
   },
   "jest": {
     "testEnvironment": "node",
-    "roots": ["<rootDir>/src", "<rootDir>/tests"],
+    "roots": [
+      "<rootDir>/src",
+      "<rootDir>/tests"
+    ],
     "collectCoverageFrom": [
       "src/**/*.js",
       "!src/**/models/*.js",
       "!src/**/config/*.js"
     ],
-    "coverageThreshold": { "global": { "branches": 50, "functions": 50, "lines": 50, "statements": 50 } }
+    "coverageThreshold": {
+      "global": {
+        "branches": 50,
+        "functions": 50,
+        "lines": 50,
+        "statements": 50
+      }
+    }
   }
 }
