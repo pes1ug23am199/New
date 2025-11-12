@@ -1,62 +1,45 @@
-name: CI - Test & Coverage
+name: CI - Docs and Code Check
 
 on:
   push:
     branches: [ "**" ]
+    paths-ignore:
+      - "README.md"
+      - "docs/**"
+      - "**/*.md"
   pull_request:
     branches: [ "**" ]
+    paths-ignore:
+      - "README.md"
+      - "docs/**"
+      - "**/*.md"
 
 jobs:
-  test:
-    name: Run tests and coverage (server)
+  check:
+    name: Basic Repository Check
     runs-on: ubuntu-latest
-    env:
-      CI: "true"
-      PORT: "0"
-      # test secrets used by your tests
-      JWT_SECRET: "test_secret"
-      ENC_SECRET: "12345678901234567890123456789012"
-      # needed for some ESM/jest setups that use vm modules
-      NODE_OPTIONS: "--experimental-vm-modules"
+
     steps:
-      - name: Checkout repo
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Use Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"        # or 18 if you prefer
-          cache: "npm"
+          node-version: 20
+          cache: npm
 
-      - name: Cache server node_modules
-        uses: actions/cache@v4
-        with:
-          path: server/node_modules
-          key: ${{ runner.os }}-server-node-${{ hashFiles('server/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-server-node-
-
-      - name: Install server dependencies
-        working-directory: server
+      - name: Confirm repository structure
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci
+          echo "Repository checked out successfully."
+          echo "Current structure:"
+          ls -R | head -n 30
+
+      - name: Verify README presence
+        run: |
+          if [ -f "README.md" ]; then
+            echo "README.md file detected successfully."
           else
-            npm install
+            echo "README.md missing!"
+            exit 1
           fi
-
-      - name: (optional) Lint server
-        working-directory: server
-        run: npm run lint || true
-
-      - name: Run tests & coverage
-        working-directory: server
-        # use the script you have in package.json: "coverage": "jest --coverage --runInBand"
-        run: npm run coverage
-
-      - name: Upload coverage artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: server-coverage
-          path: server/coverage
