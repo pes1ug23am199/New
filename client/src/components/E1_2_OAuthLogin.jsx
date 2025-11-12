@@ -1,9 +1,11 @@
 import React, { useContext, useState } from 'react'
 import api, { setAuthToken } from '../api'
 import { AuthContext } from '../App'
+import { useNavigate } from 'react-router-dom'
 
 export default function OAuthLogin () {
   const { setToken } = useContext(AuthContext)
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [provider, setProvider] = useState('google')
   const [msg, setMsg] = useState('')
@@ -29,6 +31,7 @@ export default function OAuthLogin () {
             setAuthToken(data.token)
             localStorage.setItem('auth_token', data.token)
             setMsg('Logged in with ' + provider)
+            navigate('/dashboard')
           } catch (e) { setMsg('Login failed') } finally { setLoading(false) }
         }}>Login via OAuth</button>
       </div>
