@@ -1,62 +1,41 @@
-name: CI - Test & Coverage
-
-on:
-  push:
-    branches: [ "**" ]
-  pull_request:
-    branches: [ "**" ]
+name: CI
+on: [push, pull_request]
 
 jobs:
   test:
-    name: Run tests and coverage (server)
     runs-on: ubuntu-latest
     env:
-      CI: "true"
-      PORT: "0"
-      # test secrets used by your tests
-      JWT_SECRET: "test_secret"
-      ENC_SECRET: "12345678901234567890123456789012"
-      # needed for some ESM/jest setups that use vm modules
-      NODE_OPTIONS: "--experimental-vm-modules"
+      CI: true
+      NODE_OPTIONS: --experimental-vm-modules
+
     steps:
-      - name: Checkout repo
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Use Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"        # or 18 if you prefer
-          cache: "npm"
+          node-version: '20'
+          cache: 'npm'
 
-      - name: Cache server node_modules
-        uses: actions/cache@v4
-        with:
-          path: server/node_modules
-          key: ${{ runner.os }}-server-node-${{ hashFiles('server/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-server-node-
+      - name: Install dependencies (workspaces)
+        run: npm ci
 
-      - name: Install server dependencies
+      - name: Unit tests
         working-directory: server
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
+        run: npx jest --config jest.config.cjs --selectProjects unit --runInBand --verbose
 
-      - name: (optional) Lint server
+      - name: Integration tests
         working-directory: server
-        run: npm run lint || true
+        run: npx jest --config jest.config.cjs --selectProjects integration --runInBand --verbose
 
-      - name: Run tests & coverage
+      - name: Coverage (all projects)
         working-directory: server
-        # use the script you have in package.json: "coverage": "jest --coverage --runInBand"
-        run: npm run coverage
+        run: npx jest --config jest.config.cjs --coverage --runInBand --silent
 
-      - name: Upload coverage artifact
+      - name: Upload Coverage Report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: server-coverage
+          name: coverage-report
           path: server/coverage
