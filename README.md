@@ -164,6 +164,9 @@ cmd.exe /c "cd /d server && set NODE_OPTIONS=--experimental-vm-modules && node n
 # All with coverage
 cmd.exe /c "cd /d server && set NODE_OPTIONS=--experimental-vm-modules && node node_modules\jest\bin\jest.js --config jest.config.cjs --coverage --runInBand"
 
+```
+
+
 ## 📄 License
 
 This project is developed for educational purposes as part of the PES University UE23CS341A curriculum.
