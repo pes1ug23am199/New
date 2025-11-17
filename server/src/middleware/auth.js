@@ -1,7 +1,5 @@
 import jwt from 'jsonwebtoken'
 import bcrypt from 'bcryptjs'
-import User from '../models/User.js'
-
 export function signToken (user) {
   return jwt.sign({ sub: user._id.toString(), role: user.role }, process.env.JWT_SECRET || 'dev_jwt_secret', { expiresIn: '1d' })
 }

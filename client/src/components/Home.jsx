@@ -12,7 +12,9 @@ export default function Home () {
         const res = await api.get('/posts')
         const all = res.data.posts || []
         setPosts(all.filter(p => p.status === 'published').slice(0, 6))
-      } catch {}
+      } catch (e) {
+        console.error('Failed to load posts', e)
+      }
     }
     if (token) load()
   }, [token])

@@ -57,7 +57,7 @@ async function scheduleWithRetry (postId, delayMs = 0) {
 // E3.1 Create/schedule post (with optional image)
 router.post('/', requireAuth, upload.single('image'), async (req, res) => {
   const { content, scheduledFor, mode } = req.body
-  let { targetAccounts } = req.body
+  const { targetAccounts } = req.body
   const mediaUrl = req.file ? `/uploads/${req.file.filename}` : undefined
 
   // Normalize targetAccounts (supports JSON string from multipart forms)
@@ -108,7 +108,7 @@ router.post('/', requireAuth, upload.single('image'), async (req, res) => {
 
 // E3.2 List posts with dates
 router.get('/', requireAuth, async (req, res) => {
-  const posts = await Post.find({ userId: req.user.sub }).sort({ createdAt: -1 })
+  const posts = await Post.find({ userId: req.user.sub }).sort({ createdAt: -1 }).limit(100)
   res.json({ posts })
 })
 
@@ -116,7 +116,7 @@ router.get('/', requireAuth, async (req, res) => {
 router.get('/:id/comments', requireAuth, async (req, res) => {
   const post = await Post.findOne({ _id: req.params.id, userId: req.user.sub })
   if (!post) return res.status(404).json({ error: 'Not found' })
-  const comments = await Message.find({ userId: req.user.sub, threadId: String(post._id), direction: { $in: ['in', 'out'] } }).sort({ createdAt: 1 })
+  const comments = await Message.find({ userId: req.user.sub, threadId: String(post._id), direction: { $in: ['in', 'out'] } }).sort({ createdAt: 1 }).limit(100)
   res.json({ comments })
 })
 

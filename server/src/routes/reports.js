@@ -14,7 +14,7 @@ router.get('/analytics', requireAuth, async (req, res) => {
   const providers = (user?.linkedAccounts || []).filter(a => a.connected).map(a => a.provider)
   const details = {}
   for (const p of providers) {
-    const postsPublished = await Post.countDocuments({ userId: req.user.sub, status: 'published', $or: [ { targetAccounts: p }, { targetAccounts: { $exists: false } } ] })
+    const postsPublished = await Post.countDocuments({ userId: req.user.sub, status: 'published', $or: [{ targetAccounts: p }, { targetAccounts: { $exists: false } }] })
     const comments = await Message.countDocuments({ userId: req.user.sub, provider: p, direction: 'in' })
     details[p] = { postsPublished, comments }
   }

@@ -12,7 +12,7 @@ router.get('/summary', requireAuth, async (req, res) => {
   const providers = (user?.linkedAccounts || []).filter(a => a.connected).map(a => a.provider)
   const result = {}
   for (const p of providers) {
-    const postsPublished = await Post.countDocuments({ userId: req.user.sub, status: 'published', $or: [ { targetAccounts: p }, { targetAccounts: { $exists: false } } ] })
+    const postsPublished = await Post.countDocuments({ userId: req.user.sub, status: 'published', $or: [{ targetAccounts: p }, { targetAccounts: { $exists: false } }] })
     const comments = await Message.countDocuments({ userId: req.user.sub, provider: p, direction: 'in' })
     const messages = await Message.countDocuments({ userId: req.user.sub, provider: p })
     result[p] = { postsPublished, comments, messages }
@@ -48,8 +48,8 @@ router.get('/inbox', requireAuth, async (req, res) => {
 // Per-provider feed (published posts + comments)
 router.get('/provider/:provider', requireAuth, async (req, res) => {
   const provider = req.params.provider
-  const posts = await Post.find({ userId: req.user.sub, status: 'published', $or: [ { targetAccounts: provider }, { targetAccounts: { $exists: false } } ] }).sort({ publishedAt: -1, createdAt: -1 })
-  const comments = await Message.find({ userId: req.user.sub, provider, direction: 'in' }).sort({ createdAt: -1 })
+  const posts = await Post.find({ userId: req.user.sub, status: 'published', $or: [{ targetAccounts: provider }, { targetAccounts: { $exists: false } }] }).sort({ publishedAt: -1, createdAt: -1 }).limit(100)
+  const comments = await Message.find({ userId: req.user.sub, provider, direction: 'in' }).sort({ createdAt: -1 }).limit(100)
   res.json({ provider, posts, comments })
 })
 

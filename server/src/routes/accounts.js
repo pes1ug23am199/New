@@ -31,7 +31,7 @@ router.get('/summary', requireAuth, async (req, res) => {
   const providers = accounts.filter(a => a.connected).map(a => a.provider)
   const perProvider = {}
   for (const p of providers) {
-    const posts = await Post.countDocuments({ userId: req.user.sub, $or: [ { targetAccounts: p }, { targetAccounts: { $exists: false } } ] })
+    const posts = await Post.countDocuments({ userId: req.user.sub, $or: [{ targetAccounts: p }, { targetAccounts: { $exists: false } }] })
     const messages = await Message.countDocuments({ userId: req.user.sub, provider: p })
     perProvider[p] = { posts, messages }
   }

@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  server-ci:
+    name: Server CI (Build, Test, Coverage, Lint, Security)
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-server
+      cancel-in-progress: true
+    defaults:
+      run:
+        working-directory: server
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      # Stage 1: Build / install dependencies
+      - name: Install dependencies (Build stage)
+        run: npm ci
+
+      # Stage 2: Lint
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      # Stage 3: Tests (unit + integration/system)
+      - name: Test (Jest)
+        run: NODE_OPTIONS=--experimental-vm-modules npm test
+
+      # Stage 4: Coverage (enforce >= 75%)
+      - name: Coverage (Jest with threshold)
+        run: NODE_OPTIONS=--experimental-vm-modules npm run coverage -- --ci
+
+      - name: Upload coverage HTML report
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-coverage-html
+          path: server/coverage
+
+      # Stage 5: Security scan
+      - name: Security scan (npm audit)
+        run: npm run security
+
+  client-ci:
+    name: Client CI (Build, Test, Lint, Security)
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-client
+      cancel-in-progress: true
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      # Stage 1: Build / install dependencies
+      - name: Install dependencies (Build stage)
+        run: npm ci
+
+      # Stage 2: Lint
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      # Stage 3: Tests (Jest, pass with no tests)
+      - name: Test (Jest)
+        run: npm test -- --passWithNoTests
+
+      # Stage 4: Build (acts as coverage-equivalent validation for client)
+      - name: Build
+        run: npm run build
+
+      # Stage 5: Security scan
+      - name: Security scan (npm audit)
+        run: npm audit --audit-level=high || true

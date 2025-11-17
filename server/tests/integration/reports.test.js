@@ -14,41 +14,52 @@ const newId = () => String(idSeq++)
 
 const mockUserModule = {
   default: class User {
-    constructor(doc) { Object.assign(this, doc); this._id = this._id || newId(); this.linkedAccounts = this.linkedAccounts || [{ provider: 'facebook', connected: true }] }
-    static async create(doc) { const u = new this(doc); store.users.set(u._id, u); return u }
-    static async findById(id) { return store.users.get(String(id)) || null }
+    constructor (doc) { Object.assign(this, doc); this._id = this._id || newId(); this.linkedAccounts = this.linkedAccounts || [{ provider: 'facebook', connected: true }] }
+    static async create (doc) { const u = new this(doc); store.users.set(u._id, u); return u }
+    static async findById (id) { return store.users.get(String(id)) || null }
   }
 }
 const mockPostModule = {
   default: class Post {
-    constructor(doc) { Object.assign(this, doc); this._id = this._id || newId(); this.status = this.status || 'published'; this.createdAt = this.createdAt || new Date() }
-    static async countDocuments() { return 3 }
-    static async find() { return { sort: () => ({ limit: () => [] }) } }
+    constructor (doc) { Object.assign(this, doc); this._id = this._id || newId(); this.status = this.status || 'published'; this.createdAt = this.createdAt || new Date() }
+    static async countDocuments () { return 3 }
+    static async find () { return { sort: () => ({ limit: () => [] }) } }
   }
 }
 const mockMessageModule = {
   default: class Message {
-    constructor(doc) { Object.assign(this, doc); this._id = this._id || newId(); this.createdAt = this.createdAt || new Date() }
-    static async countDocuments() { return 2 }
-    static async find() { return { sort: () => [] } }
+    constructor (doc) { Object.assign(this, doc); this._id = this._id || newId(); this.createdAt = this.createdAt || new Date() }
+    static async countDocuments () { return 2 }
+    static async find () { return { sort: () => [] } }
   }
 }
 
-await jest.unstable_mockModule('../../src/models/User.js', () => mockUserModule)
-await jest.unstable_mockModule('../../src/models/Post.js', () => mockPostModule)
-await jest.unstable_mockModule('../../src/models/Message.js', () => mockMessageModule)
+let reportsRouter
+let signToken
+let requireAuth
+let adminUser
+let token
 
-const { default: reportsRouter } = await import('../../src/routes/reports.js')
-const { signToken, requireAuth } = await import('../../src/middleware/auth.js')
+beforeAll(async () => {
+  await jest.unstable_mockModule('../../src/models/User.js', () => mockUserModule)
+  await jest.unstable_mockModule('../../src/models/Post.js', () => mockPostModule)
+  await jest.unstable_mockModule('../../src/models/Message.js', () => mockMessageModule)
 
-function makeApp() {
+  const reportsModule = await import('../../src/routes/reports.js')
+  reportsRouter = reportsModule.default
+  const authModule = await import('../../src/middleware/auth.js')
+  signToken = authModule.signToken
+  requireAuth = authModule.requireAuth
+
+  adminUser = await mockUserModule.default.create({ email: 'admin@test.com', role: 'admin' })
+  token = signToken(adminUser)
+})
+
+function makeApp () {
   const app = express()
-  app.use('/api/reports', (req,res,next)=>requireAuth(req,res,next), reportsRouter)
+  app.use('/api/reports', (req, res, next) => requireAuth(req, res, next), reportsRouter)
   return app
 }
-
-const adminUser = await mockUserModule.default.create({ email: 'admin@test.com', role: 'admin' })
-const token = signToken(adminUser)
 
 describe('reports integration', () => {
   test('analytics aggregates and returns totals', async () => {

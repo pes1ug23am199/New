@@ -27,7 +27,9 @@ export default function PostComposer () {
         const connected = (res.data.accounts || []).filter(a => a.connected).map(a => a.provider)
         setAccounts(connected)
         setTargets(connected) // default to all connected
-      } catch {}
+      } catch (e) {
+        console.error('Failed to load accounts summary', e)
+      }
     }
     if (token) loadAccounts()
   }, [token])

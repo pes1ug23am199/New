@@ -19,6 +19,7 @@ export default function ConnectivityAlert () {
   return (
     <div className="card">
       <h2>Connectivity</h2>
+      {err && <div className="error">{err}</div>}
       {status.map(s => (
         <div key={s.provider} className="card">{s.provider}: {s.connected ? 'Connected' : 'Disconnected'}</div>
       ))}

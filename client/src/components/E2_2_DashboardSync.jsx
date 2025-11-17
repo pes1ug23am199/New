@@ -19,6 +19,7 @@ export default function DashboardSync () {
   return (
     <div className="card">
       <h2>Dashboard</h2>
+      {err && <div className="error">{err}</div>}
       {!token && <div>Login to see dashboard.</div>}
       {data && (
         <div>

@@ -4,13 +4,12 @@
 import { jest } from '@jest/globals'
 import jwt from 'jsonwebtoken'
 import bcrypt from 'bcryptjs'
-
-process.env.JWT_SECRET = 'test_secret'
-
 import { signToken, requireAuth, requireRole, verifyPassword } from '../../src/middleware/auth.js'
 import { encrypt, decrypt } from '../../src/utils/crypto.js'
 
-function makeRes() {
+process.env.JWT_SECRET = 'test_secret'
+
+function makeRes () {
   const res = { status: jest.fn().mockReturnThis(), json: jest.fn() }
   return res
 }
@@ -42,6 +41,16 @@ describe('auth middleware', () => {
     expect(next).toHaveBeenCalled()
     expect(req.user.sub).toBe('abc')
     expect(req.user.role).toBe('editor')
+  })
+
+  test('requireAuth rejects invalid token', () => {
+    const req = { headers: { authorization: 'Bearer not-a-real-token' } }
+    const res = makeRes()
+    const next = jest.fn()
+    requireAuth(req, res, next)
+    expect(res.status).toHaveBeenCalledWith(401)
+    expect(res.json).toHaveBeenCalledWith({ error: 'Invalid token' })
+    expect(next).not.toHaveBeenCalled()
   })
 
   test('requireRole blocks unauthorized roles', () => {
